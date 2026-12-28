@@ -152,6 +152,13 @@ Desc = "Hide or you will suffer",
 Reason = "Encounter struggle",
 Image = "rbxassetid://113559751472257"
 })
+
+-- play despawn sound
+local stop = Instance.new("Sound", workspace)
+stop.SoundId = "rbxassetid://1837829565"
+stop.Pitch = 0.5
+stop:Play()
+		
 end
 ---====== Run entity ======---
 Spawner.runEntity(entity)
