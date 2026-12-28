@@ -99,5 +99,5 @@ task.wait(1)
 screenGui:Destroy()
 
 pcall(function()
-	loadstring(game:HttpGet("https://pastebin.com/raw/nJ78t5mw"))()
+	loadstring(game:HttpGet("https://raw.githubusercontent.com/firerygames055/Fixing-fragmented-mode-V1/refs/heads/main/Dread%20main.lua"))()
 end)
