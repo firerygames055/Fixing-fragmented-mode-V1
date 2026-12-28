@@ -2,7 +2,7 @@ task.spawn(function()
 while true do
 task.wait(math.random(200, 350))
 game.ReplicatedStorage.GameData.LatestRoom.Changed:Wait()
-local Spawner = loadstring(game:HttpGet("https://raw.githubusercontent.com/RegularVynixu/Utilities/main/Doors%20Entity%20Spawner/Source.lua"))()
+local Spawner = loadstring(game:HttpGet("https://raw.githubusercontent.com/firerygames055/Reviving-doors-hardcore/refs/heads/main/Modified%20spawner.lua"))()
 -- Create entity
 local entityTable = Spawner.createEntity({
     CustomName = "Draft", -- Custom name of your entity
