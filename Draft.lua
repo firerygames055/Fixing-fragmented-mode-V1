@@ -1,94 +1,82 @@
-task.spawn(function()
-while true do
-task.wait(math.random(200, 350))
-game.ReplicatedStorage.GameData.LatestRoom.Changed:Wait()
+---====== Prevent from spawning at door 50 or 100 ======---
+local LatestRoom = game:GetService("ReplicatedStorage").GameData.LatestRoom
+if LatestRoom.Value ~= 50 and LatestRoom.Value ~= 100 then
+    
+---====== load spawner ======---
 local Spawner = loadstring(game:HttpGet("https://raw.githubusercontent.com/firerygames055/Reviving-doors-hardcore/refs/heads/main/Modified%20spawner.lua"))()
--- Create entity
-local entityTable = Spawner.createEntity({
-    CustomName = "Draft", -- Custom name of your entity
-    Model = "rbxassetid://12358439363", -- Can be GitHub file or rbxassetid
-    Speed = 400, -- Percentage, 100 = default Rush speed
-    DelayTime = 12.2, -- Time before starting cycles (seconds)
-    HeightOffset = 0,
-    CanKill = true,
-    KillRange = 50,
-    BackwardsMovement = false,
-    BreakLights = false,
-    FlickerLights = {
-        true, -- Enabled/Disabled
-        8, -- Time (seconds)
-    },
-    Cycles = {
-        Min = 3,
-        Max = 8,
-        WaitTime = 2.4,
-    },
-    CamShake = {
-        true, -- Enabled/Disabled
-        {2.5, 20, 0.1, 1}, -- Shake values (don't change if you don't know)
-        130, -- Shake start distance (from Entity to you)
-    },
-    Jumpscare = {
-        true, -- Enabled/Disabled
-        {
-            Image1 = "rbxassetid://5577595111", -- Image1 url
-            Image2 = "rbxassetid://11710144244", -- Image2 url
-            Shake = true,
-            Sound1 = {
-                4903742660, -- SoundId
-                { Volume = 5 }, -- Sound properties
-            },
-            Sound2 = {
-                5263560566, -- SoundId
-                { Volume = 10 }, -- Sound properties
-            },
-            Flashing = {
-                true, -- Enabled/Disabled
-                Color3.fromRGB(250, 0, 20), -- Color
-            },
-            Tease = {
-                false, -- Enabled/Disabled
-                Min = 1,
-                Max = 1,
-            },
-        },
-    },
-    CustomDialog = {"You died to Draft?", "Or not...", "Alright."}, -- Custom death message
-firesignal(game.ReplicatedStorage.EntityInfo.DeathHint.OnClientEvent, {"You died to who you call Draft...", "It can take a long time to go away.", "Use what you learned from Ambush!"}, "Blue")
+---====== Create entity ======---
+local EntityConfig = {
+Model = "rbxassetid://12358439363",
+CustomName = "Draft",
+Speed = 400,
+DelayTime = 12.2,
+HeightOffset = 0,
+BackwardsMovement = false,
+Rebounding = {
+Enabled = false,
+Min = 1,
+Max = 1,
+Delay = 0,
+},
+FlickerLights = { true, 8 },
+BreakLights = false,
+CamShake = { true, { 2.5, 20, 0.1, 1 }, 130 },
+CanKill = true,
+KillRange = 50,
+Jumpscare = {
+true,
+{
+Image1 = "rbxassetid://5577595111",
+Image2 = "rbxassetid://11710144244",
+Sound1 = { "4903742660", { Volume = 5 } },
+Sound2 = { "5263560566", { Volume = 10 } },
+Tease = { false, Min = 0, Max = 0 },
+Flashing = { true, Color3.fromRGB(250, 0, 20) },
+Shake = true,
+},
+},
+CustomDialog = {
+"You died to who you call Draft...", "It can take a long time to go away.", "Use what you learned from Ambush!",
+},
+}
+---====== Safe check ======---
+local entity = Spawner.createEntity(EntityConfig)
+if not entity then
+warn("Failed to create entity")
+return
+end
+---====== Debug ======---
+entity.Debug.OnEntitySpawned = function()
+print("Entity has spawned!")
+end
+entity.Debug.OnEntityStartMoving = function()
+print("Entity has started moving!")
+end
+entity.Debug.OnEntityEnteredRoom = function(room)
+print("Entity has entered room!")
+end
+entity.Debug.OnEntityFinishedRebound = function()
+print("Entity has finished rebound!")
+end
+entity.Debug.OnLookAtEntity = function()
+print("Player has looked at entity!")
+end
+entity.Debug.OnDeath = function()
+print("Player has died to entity!")
+end
+entity.Debug.OnEntityDespawned = function()
+-- load giver
+local achievementGiver = loadstring(game:HttpGet("https://raw.githubusercontent.com/RegularVynixu/Utilities/main/Doors/Custom%20Achievements/Source.lua"))()
+-- display achievement
+achievementGiver({
+Title = "All Drafted",
+Desc = "Let's speed this up!",
+Reason = "Encounter Draft",
+Image = "rbxassetid://10969362017"
 })
-
-
------  Debug -=- Advanced  -----
-entityTable.Debug.OnEntitySpawned = function()
-    print("Entity has spawned:", entityTable)
 end
-
-entityTable.Debug.OnEntityDespawned = function()
-    print("Entity has despawned:", entityTable)
+---====== Run entity ======---
+Spawner.runEntity(entity)
 end
-
-entityTable.Debug.OnEntityStartMoving = function()
-    wait(50)
-workspace.Draft:Destroy()
 end
-
-entityTable.Debug.OnEntityFinishedRebound = function()
-    print("Entity has finished rebound:", entityTable)
-end
-
-entityTable.Debug.OnEntityEnteredRoom = function(room)
-    print("Entity:", entityTable, "has entered room:", room)
-end
-
-entityTable.Debug.OnLookAtEntity = function()
-    print("Player has looked at entity:", entityTable)
-end
-
-entityTable.Debug.OnDeath = function()
-    warn("Player has died.")
-end
-------------------------------------
-
-
--- Run the created entity
-Spawner.runEntity(entityTable)
+end)
