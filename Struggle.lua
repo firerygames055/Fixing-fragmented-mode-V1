@@ -143,6 +143,12 @@ local shadow=game:GetObjects("rbxassetid://11503625408")[1]
 			shadow.Jumpscare:Stop()
 end
 entity.Debug.OnEntityDespawned = function()
+-- one time lock
+if workspace:GetAttribute("StruggleAchievementExecuted") then
+    return
+end
+
+workspace:SetAttribute("StruggleAchievementExecuted", true)
 -- load giver
 local achievementGiver = loadstring(game:HttpGet("https://raw.githubusercontent.com/RegularVynixu/Utilities/main/Doors/Custom%20Achievements/Source.lua"))()
 -- display achievement
