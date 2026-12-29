@@ -20,7 +20,7 @@ return
 end
 local SpookyChase = Instance.new("Sound")
 SpookyChase.SoundId = assetId
-SpookyChase.Volume = 3
+SpookyChase.Volume = 6
 SpookyChase.Looped = true
 SpookyChase.Parent = workspace
 SpookyChase:Play()
