@@ -93,6 +93,12 @@ entity.Debug.OnDeath = function()
 print("Player has died to entity!")
 end
 entity.Debug.OnEntityDespawned = function()
+-- one time lock
+if workspace:GetAttribute("DepthAchievementExecuted") then
+    return
+end
+
+workspace:SetAttribute("DepthAchievementExecuted", true)
 -- load giver
 local achievementGiver = loadstring(game:HttpGet("https://raw.githubusercontent.com/RegularVynixu/Utilities/main/Doors/Custom%20Achievements/Source.lua"))()
 -- display achievement
@@ -100,7 +106,7 @@ achievementGiver({
 Title = "Too Deep",
 Desc = "At the end of the Depths",
 Reason = "Encounter Depth",
-Image = "rbxassetid://rbxassetid://12644549337"
+Image = "rbxassetid://12644549337"
 })
 end
 ---====== Run entity ======---
