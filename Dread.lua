@@ -73,7 +73,7 @@ end
 
 local clockSound = Instance.new("Sound")
 clockSound.Name = "ClockSounds"
-clockSound.SoundId = ReplaceAudGit("https://github.com", "ClockSounds")
+clockSound.SoundId = ReplaceAudGit("https://github.com/thelostw3r/ScriptsForMyModes/blob/main/DreadClockSound.mp3?raw=true", "ClockSounds")
 clockSound.Volume = 7
 clockSound.Parent = workspace
 clockSound:Play()
