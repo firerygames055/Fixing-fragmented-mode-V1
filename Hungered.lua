@@ -1,7 +1,7 @@
 ---====== Turn room lights red ======---
 task.spawn(function()
 local redtweeninfo = TweenInfo.new(3)
-local redinfo = {Color = Color3.new(100, 0, 0)}
+local redinfo = {Color = Color3.new(255, 0, 0)}
 for i,v in pairs(workspace.CurrentRooms:GetDescendants()) do
 if v.Name == "Neon" or v.Name == "PointLight" or v.Name == "SpotLight" then
 game.TweenService:Create(v,redtweeninfo,redinfo):Play()
@@ -19,7 +19,7 @@ if LatestRoom.Value ~= 50 and LatestRoom.Value ~= 100 then
 local Spawner = loadstring(game:HttpGet("https://raw.githubusercontent.com/firerygames055/Reviving-doors-hardcore/refs/heads/main/Modified%20spawner.lua"))()
 ---====== Create entity ======---
 local EntityConfig = {
-Model = "rbxassetid://11969147945",
+Model = "rbxassetid://131209583147049",
 CustomName = "HUNGERED",
 Speed = 500,
 DelayTime = 16,
