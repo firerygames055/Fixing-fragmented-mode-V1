@@ -93,6 +93,12 @@ entity.Debug.OnDeath = function()
 print("Player has died to entity!")
 end
 entity.Debug.OnEntityDespawned = function()
+-- one time lock
+if workspace:GetAttribute("TormentAchievementExecuted") then
+    return
+end
+
+workspace:SetAttribute("TormentAchievementExecuted", true)
 -- load giver
 local achievementGiver = loadstring(game:HttpGet("https://raw.githubusercontent.com/RegularVynixu/Utilities/main/Doors/Custom%20Achievements/Source.lua"))()
 -- display achievement
