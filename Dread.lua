@@ -1,4 +1,3 @@
-task.wait(110)
 game.ReplicatedStorage.GameData.LatestRoom.Changed:Wait()
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
