@@ -1,14 +1,28 @@
-game.ReplicatedStorage.GameData.LatestRoom.Changed:Wait()
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Lighting = game:GetService("Lighting")
 local TweenService = game:GetService("TweenService")
+local RunService = game:GetService("RunService")
+
+local LatestRoom = ReplicatedStorage:WaitForChild("GameData"):WaitForChild("LatestRoom")
+LatestRoom.Changed:Wait()
 
 local LocalPlayer = Players.LocalPlayer
-local LatestRoom = ReplicatedStorage:WaitForChild("GameData"):WaitForChild("LatestRoom")
 local currentRoom = workspace.CurrentRooms:FindFirstChild(tostring(LatestRoom.Value))
+if not currentRoom then return end
 
-if not currentRoom or not currentRoom:FindFirstChild("Base") then return end
+-- Locate room center safely across modern DOORS room layouts
+local spawnCFrame
+local basePart = currentRoom:FindFirstChild("Base") 
+	or (currentRoom:FindFirstChild("Parts") and currentRoom.Parts:FindFirstChild("Floor"))
+	or currentRoom:FindFirstChild("RoomStart")
+
+if basePart and basePart:IsA("BasePart") then
+	spawnCFrame = basePart.CFrame + Vector3.new(0, 5.4, 0)
+else
+	local boxCFrame = currentRoom:GetBoundingBox()
+	spawnCFrame = boxCFrame
+end
 
 -- Spawn anchor part
 local anchor = Instance.new("Part")
@@ -16,13 +30,26 @@ anchor.Name = "ClockAnchor"
 anchor.Anchored = true
 anchor.CanCollide = false
 anchor.Transparency = 1
-anchor.CFrame = currentRoom.Base.CFrame + Vector3.new(0, 5.4, 0)
+anchor.CFrame = spawnCFrame
 anchor.Parent = currentRoom
 
--- Load Clock Model
-local clockObjects = game:GetObjects("rbxassetid://12087595926")
-local clockModel = clockObjects[1]
+-- Load and anchor Clock Model
+local okObj, clockObjects = pcall(function()
+	return game:GetObjects("rbxassetid://12087595926")
+end)
+
+local clockModel = okObj and clockObjects and clockObjects[1]
 if clockModel then
+	for _, desc in ipairs(clockModel:GetDescendants()) do
+		if desc:IsA("BasePart") then
+			desc.Anchored = true
+			desc.CanCollide = false
+		end
+	end
+	if clockModel:IsA("BasePart") then
+		clockModel.Anchored = true
+		clockModel.CanCollide = false
+	end
 	clockModel.Parent = currentRoom
 	clockModel:PivotTo(anchor.CFrame)
 end
@@ -46,17 +73,19 @@ end
 
 local clockSound = Instance.new("Sound")
 clockSound.Name = "ClockSounds"
-clockSound.SoundId = ReplaceAudGit("https://github.com/thelostw3r/ScriptsForMyModes/raw/refs/heads/main/DreadClockSound.mp3", "ClockSounds")
+clockSound.SoundId = ReplaceAudGit("https://github.com", "ClockSounds")
 clockSound.Volume = 7
 clockSound.Parent = workspace
 clockSound:Play()
 
--- Slow player
-local character = LocalPlayer.Character
-local humanoid = character and character:FindFirstChildOfClass("Humanoid")
-if humanoid then
-	humanoid.WalkSpeed = 9
-end
+-- Slow player continuously so DOORS movement scripts don't override it
+local slowConnection = RunService.RenderStepped:Connect(function()
+	local character = LocalPlayer.Character
+	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+	if humanoid then
+		humanoid.WalkSpeed = 9
+	end
+end)
 
 -- ColorCorrection effect
 local cc = Lighting:FindFirstChild("MainColorCorrection")
@@ -91,7 +120,9 @@ TweenService:Create(vignette, TweenInfo.new(0.5), { ImageTransparency = 0 }):Pla
 
 task.wait(31.5)
 
--- Cleanup and trigger follow-up script
+-- Cleanup and trigger Dread main.lua
+if slowConnection then slowConnection:Disconnect() end
+if clockSound then clockSound:Destroy() end
 if clockModel then clockModel:Destroy() end
 if anchor then anchor:Destroy() end
 
