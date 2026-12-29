@@ -3,12 +3,22 @@ local gameData = game.ReplicatedStorage:WaitForChild("GameData")
 local latestRoom = gameData:WaitForChild("LatestRoom")
 
 local spawnCount = 0
-local maxSpawn = math.random(6, 7) 
+local maxSpawn = 4 -- 1 initial spawn + 3 comebacks
+local isEntityActive = false
+local roomConnection
+
+---====== Load Modules Once ======---
+local Spawner = loadstring(game:HttpGet("https://raw.githubusercontent.com/RegularVynixu/DOORS-Entity-Spawner/refs/heads/main/init.luau"))()
+local achievementGiver = loadstring(game:HttpGet("https://raw.githubusercontent.com/RegularVynixu/Utilities/main/Doors/Custom%20Achievements/Source.lua"))()
 
 ---====== Core Functions ======---
 local function SpawnEntity()
+	if isEntityActive or spawnCount >= maxSpawn then return end
+	
+	isEntityActive = true
 	spawnCount = spawnCount + 1
 	print("Spawning Rebound! Current spawn count: " .. spawnCount .. " of " .. maxSpawn)
+	
 	local TweenService = game:GetService("TweenService")
 
 	---====== Helper Audio Functions ======---
@@ -39,24 +49,20 @@ local function SpawnEntity()
 		cue1.Parent = game.Workspace
 		cue1.Name = "Scream"
 		cue1.SoundId = "rbxassetid://9114397505"
-		local distort = Instance.new("DistortionSoundEffect")
-		distort.Parent = cue1
+		local distort = Instance.new("DistortionSoundEffect", cue1)
 		distort.Level = 1
-		local distort2 = Instance.new("DistortionSoundEffect")
-		distort2.Parent = cue1
+		local distort2 = Instance.new("DistortionSoundEffect", cue1)
 		distort2.Level = 1
-		local pitch = Instance.new("PitchShiftSoundEffect")
-		pitch.Parent = cue1
+		local pitch = Instance.new("PitchShiftSoundEffect", cue1)
 		pitch.Octave = 0.5
-		local pitch2 = Instance.new("PitchShiftSoundEffect")
-		pitch2.Parent = cue1
+		local pitch2 = Instance.new("PitchShiftSoundEffect", cue1)
 		pitch2.Octave = 0.5
-		local pitch3 = Instance.new("PitchShiftSoundEffect")
-		pitch3.Parent = cue1
+		local pitch3 = Instance.new("PitchShiftSoundEffect", cue1)
 		pitch3.Octave = 0.5
 		cue1.Volume = 0.1
 		cue1:Play()
-		local cue2 = GetGitSound("https://raw.githubusercontent.com/thelostw3r/ScriptsForMyModes/main/ReboundWarning.mp3", "ReboundWarning")
+		
+		local cue2 = GetGitSound("https://github.com/thelostw3r/ScriptsForMyModes/blob/main/ReboundWarning.mp3?raw=true", "ReboundWarning")
 		cue2.Parent = game.Workspace
 		cue2.Name = "Spawn"
 		cue2.Volume = 2
@@ -76,53 +82,26 @@ local function SpawnEntity()
 		task.wait(4)
 	end
 
-	local scare = Instance.new("Sound")
-	scare.Parent = game.Workspace
-	scare.Name = "MyEarsBurn"
-	scare.SoundId = "rbxassetid://5567523008"
-	scare.PlaybackSpeed = 3
-	scare.Volume = 1
-
-	local shift = Instance.new("PitchShiftSoundEffect")
-	shift.Octave = 0.5
-	shift.Parent = scare
-
-	local distort3 = Instance.new("DistortionSoundEffect")
-	distort3.Parent = scare
-	distort3.Level = 1
-
-	local spookee = TweenService:Create(scare, TweenInfo.new(0.3), {Volume = 0})
-
-	---====== Load spawner ======---
-
-	local Spawner = loadstring(game:HttpGet("https://raw.githubusercontent.com/RegularVynixu/DOORS-Entity-Spawner-V2/main/init.luau"))()
-
-	---====== Create entity ======---
-
+	---====== Create Entity ======---
 	local entity = Spawner:Create({
 		Entity = {
 			Name = "Rebound",
-			Asset = "rbxassetid://133654763659646",
+			Asset = "https://github.com/eoyoustme/Extremely/blob/main/Rebound%20Fragment.rbxm?raw=true",
 			HeightOffset = 0
 		},
 		Lights = {
-			Flicker = { 
-				Enabled = false, 
-				Duration = 1 
-			},
+			Flicker = { Enabled = false, Duration = 1 },
 			Shatter = false,
 			Repair = false
 		},
-		Earthquake = { 
-			Enabled = false 
-		},
+		Earthquake = { Enabled = false },
 		CameraShake = {
 			Enabled = true,
 			Range = 100,
 			Values = {7.5, 15, 0.1, 2}
 		},
 		Movement = {
-			Speed = 60,
+			Speed = 120,
 			Delay = 8,
 			Reversed = true
 		},
@@ -146,62 +125,63 @@ local function SpawnEntity()
 		},
 		Death = {
 			Type = "Guiding",
-			Hints = {"You died to an entity known as Rebound", "You can tell his presence by hearing 'Thunder'", "He will come 3 times after his intial spawn", "So every time you hear the thunder, hide!"},
-			Cause = "rebound"
+			Hints = {
+				"You died to an entity known as Rebound",
+				"You can tell his presence by hearing 'Thunder'",
+				"He will come 3 times after his initial spawn",
+				"So every time you hear the thunder, hide!"
+			},
+			Cause = "Rebound"
 		}
 	})
 
-	---====== Debug entity ======---
-
+	---====== Callbacks ======---
 	entity:SetCallback("OnSpawned", function()
 		print("Entity has spawned")
 		local bruh = workspace:WaitForChild("Rebound", 10):WaitForChild("RushNew", 10)
 		if not bruh then return end
-		local sound = Instance.new("Sound")
+		
+		local sound = Instance.new("Sound", workspace)
 		sound.SoundId = "rbxassetid://6734393210"
 		sound.Volume = 3
-		sound.Parent = workspace
 		sound:Play()
-		local ids = Instance.new("DistortionSoundEffect")
+		local ids = Instance.new("DistortionSoundEffect", sound)
 		ids.Level = 0.65
-		ids.Parent = sound
-		local revers = Instance.new("ReverbSoundEffect")
+		local revers = Instance.new("ReverbSoundEffect", sound)
 		revers.DecayTime = 1.5
 		revers.Density = 1
 		revers.Diffusion = 1
 		revers.DryLevel = -6
-		revers.Parent = sound
-		local sound1 = Instance.new("Sound")
+		
+		local sound1 = Instance.new("Sound", workspace)
 		sound1.SoundId = "rbxassetid://5246103002"
 		sound1.Volume = 3
-		sound1.Parent = workspace
 		sound1:Play()
-		local ids1 = Instance.new("DistortionSoundEffect")
+		local ids1 = Instance.new("DistortionSoundEffect", sound1)
 		ids1.Level = 0.65
-		ids1.Parent = sound1
-		local revers1 = Instance.new("ReverbSoundEffect")
+		local revers1 = Instance.new("ReverbSoundEffect", sound1)
 		revers1.DecayTime = 1.5
 		revers1.Density = 1
 		revers1.Diffusion = 1
 		revers1.DryLevel = -6
-		revers1.Parent = sound1
-		local pitch4 = Instance.new("PitchShiftSoundEffect")
+		local pitch4 = Instance.new("PitchShiftSoundEffect", sound1)
 		pitch4.Octave = 0.5
-		pitch4.Parent = sound1
+		
 		task.wait(2.5)
-		local sound3 = Instance.new("Sound")
+		
+		local sound3 = Instance.new("Sound", workspace)
 		sound3.SoundId = "rbxassetid://139319051979882"
 		sound3.Volume = 5
-		sound3.Parent = workspace
 		sound3:Play()
-		local revers2 = Instance.new("ReverbSoundEffect")
+		local revers2 = Instance.new("ReverbSoundEffect", sound3)
 		revers2.DecayTime = 1.5
 		revers2.Density = 1
 		revers2.Diffusion = 1
 		revers2.DryLevel = -6
-		revers2.Parent = sound
+		
 		task.wait(1.8)
-		local move = GetGitSound("https://raw.githubusercontent.com/thelostw3r/ScriptsForMyModes/main/ReboundMoving.mp3", "ReboundMoving")
+		
+		local move = GetGitSound("https://github.com/thelostw3r/ScriptsForMyModes/blob/main/ReboundMoving.mp3?raw=true", "ReboundMoving")
 		move.Parent = bruh
 		move.Name = "ReboundMoving"
 		move.Volume = 1
@@ -211,22 +191,42 @@ local function SpawnEntity()
 		move.RollOffMode = Enum.RollOffMode.Linear
 		
 		local vroom = TweenService:Create(move, TweenInfo.new(2), {Volume = 1.5})
-		local distort4 = Instance.new("DistortionSoundEffect")
+		local distort4 = Instance.new("DistortionSoundEffect", move)
 		distort4.Level = 0.75
-		distort4.Parent = move
-		local tree = Instance.new("TremoloSoundEffect")
+		local tree = Instance.new("TremoloSoundEffect", move)
 		tree.Depth = 1
 		tree.Duty = 1
 		tree.Frequency = 5
-		tree.Parent = move
-		local eq = Instance.new("EqualizerSoundEffect")
+		local eq = Instance.new("EqualizerSoundEffect", move)
 		eq.HighGain = -10
 		eq.MidGain = 10
 		eq.LowGain = 10
-		eq.Parent = move
+		
 		task.wait(1)
 		move:Play()
 		vroom:Play()
+	end)
+
+	entity:SetCallback("OnDespawned", function()
+		print("Rebound despawned")
+		isEntityActive = false
+		
+		if spawnCount >= maxSpawn and roomConnection then
+			roomConnection:Disconnect()
+			roomConnection = nil
+			print("Rebound cycle complete!")
+			
+			local player = game.Players.LocalPlayer
+			local hum = player and player.Character and player.Character:FindFirstChildOfClass("Humanoid")
+			if hum and hum.Health > 0 then
+				achievementGiver({
+					Title = "Out of many Rebounds",
+					Desc = "Back for more!",
+					Reason = "Encounter Rebound",
+					Image = "rbxassetid://2129254734"
+				})
+			end
+		end
 	end)
 
 	entity:SetCallback("OnDamagePlayer", function(newHealth: number)
@@ -240,8 +240,8 @@ local function SpawnEntity()
 end
 
 ---====== Connections ======---
-latestRoom.Changed:Connect(function()
-	if spawnCount < maxSpawn then
+roomConnection = latestRoom.Changed:Connect(function()
+	if not isEntityActive and spawnCount < maxSpawn then
 		task.wait(1)
 		SpawnEntity()
 	end
