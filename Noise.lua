@@ -83,7 +83,7 @@ achievementGiver({
 Title = "Lack of looking",
 Desc = "Hey! Look at me!",
 Reason = "Encounter noise",
-Image = "rbxassetid://10969362017"
+Image = "rbxassetid://73207762917342"
 })
 end
 ---====== Run entity ======---
