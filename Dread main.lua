@@ -68,7 +68,7 @@ achievementGiver({
 Title = "Death Of Night",
 Desc = "The Time has Come",
 Reason = "Encounter Dread",
-Image = "rbxassetid://130171881523423"
+Image = "rbxassetid://99764166538981"
 })
 end
 ---====== Run entity ======---
