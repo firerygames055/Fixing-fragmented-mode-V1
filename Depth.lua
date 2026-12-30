@@ -34,7 +34,7 @@ local Spawner = loadstring(game:HttpGet("https://raw.githubusercontent.com/firer
 
 ---====== Create entity ======---
 local EntityConfig = {
-Model = "rbxassetid://12348954625",
+Model = "https://github.com/firerygames055/Fixing-fragmented-mode-V1/raw/refs/heads/main/Depth%20fragmented%20V1.rbxm",
 CustomName = "Depth",
 Speed = 150,
 DelayTime = 6.2,
@@ -48,19 +48,19 @@ Delay = 2,
 },
 FlickerLights = { false, 0 },
 BreakLights = true,
-CamShake = { false, { 0, 0 }, 0 },
+CamShake = { true, { 3.5, 20. 0.1, 1 }, 100 },
 CanKill = true,
 KillRange = 40,
 Jumpscare = {
 true,
 {
-Image1 = "rbxassetid://0",
-Image2 = "rbxassetid://0",
+Image1 = "rbxassetid://11278229112",
+Image2 = "rbxassetid://12644549337",
 Sound1 = { "0", { Volume = 1 } },
-Sound2 = { "0", { Volume = 1 } },
-Tease = { false, Min = 0, Max = 0 },
-Flashing = { false, Color3.fromRGB(0, 0, 0) },
-Shake = false,
+Sound2 = { "5263560566", { Volume = 2 } },
+Tease = { true, Min = 2, Max = 3 },
+Flashing = { false, Color3.fromRGB(0, 0, 255) },
+Shake = true,
 },
 },
 CustomDialog = {
