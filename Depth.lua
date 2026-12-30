@@ -34,7 +34,7 @@ local Spawner = loadstring(game:HttpGet("https://raw.githubusercontent.com/firer
 
 ---====== Create entity ======---
 local EntityConfig = {
-Model = "https://github.com/firerygames055/Fixing-fragmented-mode-V1/raw/refs/heads/main/Depth%20fragmented%20V1.rbxm",
+Model = "rbxassetid://12348954625",
 CustomName = "Depth",
 Speed = 150,
 DelayTime = 6.2,
