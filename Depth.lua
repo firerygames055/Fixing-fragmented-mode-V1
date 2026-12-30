@@ -48,7 +48,7 @@ Delay = 2,
 },
 FlickerLights = { false, 0 },
 BreakLights = true,
-CamShake = { true, { 3.5, 20. 0.1, 1 }, 100 },
+CamShake = { true, { 3.5, 20, 0.1, 1 }, 100 },
 CanKill = true,
 KillRange = 40,
 Jumpscare = {
