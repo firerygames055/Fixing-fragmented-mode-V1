@@ -3,15 +3,12 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Lighting = game:GetService("Lighting")
 local TweenService = game:GetService("TweenService")
 local RunService = game:GetService("RunService")
-
+local SoundService = game:GetService("SoundService")
 local LatestRoom = ReplicatedStorage:WaitForChild("GameData"):WaitForChild("LatestRoom")
 LatestRoom.Changed:Wait()
-
 local LocalPlayer = Players.LocalPlayer
 local currentRoom = workspace.CurrentRooms:FindFirstChild(tostring(LatestRoom.Value))
 if not currentRoom then return end
-
--- Locate room center safely across modern DOORS room layouts
 local spawnCFrame
 local basePart = currentRoom:FindFirstChild("Base") 
 	or (currentRoom:FindFirstChild("Parts") and currentRoom.Parts:FindFirstChild("Floor"))
@@ -24,7 +21,6 @@ else
 	spawnCFrame = boxCFrame
 end
 
--- Spawn anchor part
 local anchor = Instance.new("Part")
 anchor.Name = "ClockAnchor"
 anchor.Anchored = true
@@ -33,7 +29,6 @@ anchor.Transparency = 1
 anchor.CFrame = spawnCFrame
 anchor.Parent = currentRoom
 
--- Load and anchor Clock Model
 local okObj, clockObjects = pcall(function()
 	return game:GetObjects("rbxassetid://12087595926")
 end)
@@ -56,29 +51,47 @@ end
 
 task.wait(3.5)
 
--- Audio Loader
 local function ReplaceAudGit(GithubSnd, SoundName)
 	local fileName = SoundName .. ".mp3"
-	if writefile and getcustomasset then
-		if not isfile(fileName) then
-			local ok, data = pcall(function() return game:HttpGet(GithubSnd) end)
-			if ok and data then
-				writefile(fileName, data)
+	local getAsset = getcustomasset or getsynasset
+
+	if writefile and getAsset then
+		if isfile and isfile(fileName) then
+			local existing = readfile and readfile(fileName)
+			if not existing or #existing < 1000 then
+				if delfile then delfile(fileName) end
 			end
 		end
-		return (getcustomasset or getsynasset)(fileName)
+
+		if not isfile(fileName) then
+			local ok, data = pcall(function()
+				return game:HttpGet(GithubSnd)
+			end)
+			if ok and data and #data > 1000 then
+				writefile(fileName, data)
+			else
+				warn("Failed to download audio from GitHub.")
+				return ""
+			end
+		end
+
+		return getAsset(fileName)
+	else
+		warn("Your executor does not support getcustomasset/writefile.")
+		return ""
 	end
-	return GithubSnd
 end
 
 local clockSound = Instance.new("Sound")
 clockSound.Name = "ClockSounds"
-clockSound.SoundId = ReplaceAudGit("https://github.com/thelostw3r/ScriptsForMyModes/blob/main/DreadClockSound.mp3?raw=true", "ClockSounds")
+clockSound.SoundId = ReplaceAudGit("https://github.com/thelostw3r/ScriptsForMyModes/raw/refs/heads/main/DreadClockSound.mp3", "ClockSounds")
 clockSound.Volume = 7
-clockSound.Parent = workspace
-clockSound:Play()
+clockSound.Parent = SoundService
 
--- Slow player continuously so DOORS movement scripts don't override it
+if clockSound.SoundId ~= "" then
+	clockSound:Play()
+end
+
 local slowConnection = RunService.RenderStepped:Connect(function()
 	local character = LocalPlayer.Character
 	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
@@ -87,7 +100,6 @@ local slowConnection = RunService.RenderStepped:Connect(function()
 	end
 end)
 
--- ColorCorrection effect
 local cc = Lighting:FindFirstChild("MainColorCorrection")
 if cc then
 	cc.TintColor = Color3.fromRGB(71, 151, 211)
@@ -101,7 +113,6 @@ if cc then
 	}):Play()
 end
 
--- Vignette ScreenGui
 local screenGui = Instance.new("ScreenGui")
 screenGui.Name = "ClockVignette"
 screenGui.IgnoreGuiInset = true
@@ -120,7 +131,6 @@ TweenService:Create(vignette, TweenInfo.new(0.5), { ImageTransparency = 0 }):Pla
 
 task.wait(31.5)
 
--- Cleanup and trigger Dread main.lua
 if slowConnection then slowConnection:Disconnect() end
 if clockSound then clockSound:Destroy() end
 if clockModel then clockModel:Destroy() end
