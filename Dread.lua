@@ -4,11 +4,14 @@ local Lighting = game:GetService("Lighting")
 local TweenService = game:GetService("TweenService")
 local RunService = game:GetService("RunService")
 local SoundService = game:GetService("SoundService")
+
 local LatestRoom = ReplicatedStorage:WaitForChild("GameData"):WaitForChild("LatestRoom")
 LatestRoom.Changed:Wait()
+
 local LocalPlayer = Players.LocalPlayer
 local currentRoom = workspace.CurrentRooms:FindFirstChild(tostring(LatestRoom.Value))
 if not currentRoom then return end
+
 local spawnCFrame
 local basePart = currentRoom:FindFirstChild("Base") 
 	or (currentRoom:FindFirstChild("Parts") and currentRoom.Parts:FindFirstChild("Floor"))
@@ -58,7 +61,7 @@ local function ReplaceAudGit(GithubSnd, SoundName)
 	if writefile and getAsset then
 		if isfile and isfile(fileName) then
 			local existing = readfile and readfile(fileName)
-			if not existing or #existing < 1000 then
+			if not existing or #existing < 1000 or existing:sub(1, 1) == "<" then
 				if delfile then delfile(fileName) end
 			end
 		end
@@ -67,10 +70,10 @@ local function ReplaceAudGit(GithubSnd, SoundName)
 			local ok, data = pcall(function()
 				return game:HttpGet(GithubSnd)
 			end)
-			if ok and data and #data > 1000 then
+			if ok and data and #data > 1000 and data:sub(1, 1) ~= "<" then
 				writefile(fileName, data)
 			else
-				warn("Failed to download audio from GitHub.")
+				warn("Failed to download valid audio from GitHub.")
 				return ""
 			end
 		end
@@ -84,11 +87,14 @@ end
 
 local clockSound = Instance.new("Sound")
 clockSound.Name = "ClockSounds"
-clockSound.SoundId = ReplaceAudGit("https://github.com/thelostw3r/ScriptsForMyModes/raw/refs/heads/main/DreadClockSound.mp3", "ClockSounds")
+clockSound.SoundId = ReplaceAudGit("https://github.com/thelostw3r/ScriptsForMyModes/raw/refs/heads/main/DreadClockSound.mp3", "DreadClock_v2")
 clockSound.Volume = 7
 clockSound.Parent = SoundService
 
 if clockSound.SoundId ~= "" then
+	if not clockSound.IsLoaded then
+		clockSound.Loaded:Wait()
+	end
 	clockSound:Play()
 end
 
