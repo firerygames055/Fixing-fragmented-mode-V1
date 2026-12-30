@@ -48,11 +48,11 @@ Delay = 0,
 },
 FlickerLights = { false, 0 },
 BreakLights = true,
-CamShake = { true, { 0, 0 }, 0 },
+CamShake = { true, { 3.5, 20, 0.1, 1 }, 100 },
 CanKill = true,
 KillRange = 50,
 Jumpscare = {
-true,
+false,
 {
 Image1 = "rbxassetid://0",
 Image2 = "rbxassetid://0",
